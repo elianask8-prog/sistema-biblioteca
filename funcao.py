@@ -222,6 +222,7 @@ def livroEstaEmprestado(codigo):
 
 # REGISTRAR DEVOLUÇÃO
 
+#ARRUMAR DATA , CONFUNCAO DATETIME
 
 def registrarDevolucao():
     import datetime
@@ -289,10 +290,12 @@ def relatorioUsuarios():
 
 # relatorioUsuarios()
 
+#RELTÓRIO EMPRESTIMO
 
 def relatorioEmprestimo():
 
     livrosEmprestado = verificarEmprestimos()
+    
 
     # Quantidade de livros emprestados
 
@@ -302,7 +305,7 @@ def relatorioEmprestimo():
 
     for livroEmprestado in livrosEmprestado:  # percorre
 
-        coluna = livrosEmprestado.strip().split(";")  # quebra e tira os espaços
+        coluna = livroEmprestado.strip().split(";")  # quebra e tira os espaços
         if coluna[4] == "ativo":  # livros ativos  # acha o livros ativos e conta
             cont += 1
 
@@ -347,14 +350,57 @@ def listaDosUsuarios():# LISTA DE USUARIOS POR ID
 #precisa ARRUMA O RESTANTE E JUNTA TODOS EM UM RELATORIO FINAL
 
 def gerarRelatorio():
-    relatorioLivros()
-    relatorioUsuarios()
-    relatorioEmprestimo()
-    listaLivrosEmprestados()
-    listaDosUsuarios()
-    return
+    livros=relatorioLivros()
+    usuarios=relatorioUsuarios()
+    emprestimos, totalEmprestimos=relatorioEmprestimo()
+    listaLivros=listaLivrosEmprestados()
+    listaUsuario=listaDosUsuarios()
+    disponiveis = livros - emprestimos
+
+    with open("relatorio.txt", "w", encoding="utf-8") as arquivo:  #abrindo o arquivo pra escrita apagando o q tinha antes
+
+        arquivo.write("RELATORIO DA BIBLIOTECA\n\n") #escreve o titulo , \n pula linha
+
+       
+        arquivo.write(f"Total de livros: {livros}\n\n\n") #grava o a informacao no arquivo e pula linha
+        arquivo.write(f"Total de usuarios: {usuarios}\n\n\n")
+        arquivo.write(f"Livros emprestados: {emprestimos}\n\n\n")
+        arquivo.write(f"Livros disponiveis: {disponiveis}\n\n\n")
+
+        arquivo.write("LIVROS EMPRESTADOS:\n\n\n") #outro titulo
+
+        for livro in listaLivros:  #percorre 
+
+            coluna = livro.strip().split(";") #qubra e tira espaços
+
+            idUsuario = int(coluna[0])  #informa quais são os id
+            idLivro = int(coluna[1])
+
+            dadosLivro = buscaLivrosPorId(idLivro)   #chamando a função existente
+            dadosUsuario = buscaUsuarioPorId(idUsuario)
+
+            if dadosLivro and dadosUsuario:  #verficando 
+
+                livroSeparado = dadosLivro.strip().split(";")
+                usuarioSeparado = dadosUsuario.strip().split(";")
+
+                arquivo.write(f"Livro: {livroSeparado[1]}\n")
+                arquivo.write(f"Usuario: {usuarioSeparado[1]}\n\n")
+
+    #print("Relatorio gerado com sucesso")
+
 
 gerarRelatorio()
+
+def relarioFinal():
+    with open("relatorio.txt", 'r', encoding='utf-8') as arquivo: #abre o arquivo
+        print(arquivo.read()) #le todo o conteudo do arquivo , e mostrao 
+
+relarioFinal()
+
+
+
+
 
 
 # MENU PRINCIPAL
@@ -370,6 +416,7 @@ def menuPrincipal():
         "4": listarUsuarios,
         "5": registrarEmprestimo,
         "6": registrarDevolucao,
+        "7": relarioFinal
     }
     os.system("cls")  # limpa a tela anterior
 
@@ -381,6 +428,7 @@ def menuPrincipal():
         print("4 - Listar usuários")
         print("5 - Registrar empréstimo")
         print("6 - Devolver livro")
+        print("7 - Relatório ")
         print("0 - Sair")
 
         escolha = input("Escolha uma opção: ")  # escolha do usuario

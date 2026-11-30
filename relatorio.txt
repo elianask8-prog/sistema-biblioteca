@@ -1,0 +1,20 @@
+RELATORIO DA BIBLIOTECA
+
+Total de livros: 6
+
+
+Total de usuarios: 2
+
+
+Livros emprestados: 1
+
+
+Livros disponiveis: 5
+
+
+LIVROS EMPRESTADOS:
+
+
+Livro: Dom Casmurro
+Usuario: Bruno Lima
+
