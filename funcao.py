@@ -25,6 +25,10 @@ def proximoCodigo():
     for livro in livros:
         colunas = livro.split(";")
         codigo.append(int(colunas[0]))
+
+    if len(codigo) == 0:  # faz o primeiro ser o primeiro sem quebrar o programa
+        return 1
+        
     ultimo = max(codigo)
 
     return ultimo + 1
@@ -50,6 +54,10 @@ def proximoCodigoUsuario():
     for usuario in usuarios:
         coluna = usuario.strip().split(";")
         codigo.append(int(coluna[0]))
+
+    if len(codigo) == 0:  #faz com que o primeiro usuário receba o ID 1. / para o programa não quebrar
+        return 1 
+    
     ultimo = max(codigo)
     return ultimo + 1
 
@@ -84,24 +92,31 @@ def listarUsuarios():
 
 
 # MOSTRAR OS LIVROS
-def lerLivros():
-    with open("livros.txt", "r", encoding="utf-8") as arquivo:
-        dados = arquivo.readlines()
-        return dados
+def lerLivros():     #  é o lugar onde o programa abre um arquivo pra ler os dados
+    try:  #FAZ O PROGRAMA NÃO QUEBRAR
+        with open("livros.txt", "r", encoding="utf-8") as arquivo:
+            dados = arquivo.readlines()
+            return dados
+    except FileNotFoundError:  #  O EXCEPT só roda quando não a dados existentes.   
+        return[]   #  SE O ARQUIVO NÃO EXISTE ELE DEVOLVE A LISTA VAZIA ASSIM O PROGRAMA NÃO QURA
 
 
 # MOSTRAR OS USUARIOS
-def lerUsuarios():
-    with open("usuarios.txt", "r", encoding="utf-8") as arquivo:
-        dados = arquivo.readlines()
-        return dados
+def lerUsuarios():    #  é o lugar onde o programa abre um arquivo pra ler os dados
+    try:                             
+        with open("usuarios.txt", "r", encoding="utf-8") as arquivo:
+            dados = arquivo.readlines()
+            return dados
+    except FileNotFoundError:   # O EXCEPT só roda quando não a dados existentes.
+        return[] #se o arquivo nãoexiste devolve a lista vazia
 
 
 # BUSCAR OS LIVROS MESMO SE O USUARIO ESCREVER DE LETRA MAIUSCULA
 def buscarPorTitulo(termo: str):
     livros = lerLivros()
     for livro in livros:
-        if termo.lower() in livro.lower():
+        coluna= livro.strip().split(';')
+        if termo.lower() in livro.lower():  # para o programa não qubrar transforma ltra maiuscula em minuscula
             print(livro)
 
 
@@ -138,10 +153,13 @@ def buscaUsuarioPorId(id: int):
 # VERIFICAR SE O LIVRO NÃO ESTÁ EMPRESTADO
 
 
-def verificarEmprestimos():
-    with open("emprestimos.txt", "r", encoding="utf-8") as arquivo:
-        dados = arquivo.readlines()
-        return dados
+def verificarEmprestimos():    #  é o lugar onde o programa abre um arquivo pra ler os dados
+    try:  
+        with open("emprestimos.txt", "r", encoding="utf-8") as arquivo:
+            dados = arquivo.readlines()
+            return dados
+    except FileNotFoundError: #se o arquivo não existir devolve a lista vazia / O EXCEPT só roda quando não a dados existentes.
+        return[]
 
 
 def consultaEmprestimos(id: int):
@@ -161,9 +179,17 @@ def consultaEmprestimos(id: int):
 
 
 def registrarEmprestimo():
-    codigo_livro = int(input("Informe o código do livro:"))
-    id_usuario = int(input("Informe o código do usuario:"))
-    data = input("Informe a data :")
+    import datetime   #modulo de datas
+
+    data = str(datetime.date.today())   # regista a data do emprestimo não precisando pedir para o usuario
+
+    try:  #inicia a execução 
+        codigo_livro = int(input("Informe o código do livro:"))
+        id_usuario = int(input("Informe o código do usuario:"))
+    except ValueError: #se houver um erro   
+        print("Digite somente numeros")
+        return   #encerra a função pra não continuar  o emprestimo
+    
     data_devolucao = ""
     status = "ativo"
 
@@ -225,9 +251,15 @@ def livroEstaEmprestado(codigo):
 #ARRUMAR DATA , CONFUNCAO DATETIME
 
 def registrarDevolucao():
-    import datetime
+   
 
-    codigo = int(input("Informe o código do livro:"))  # solicita o codigo
+    try: #pro sistema não quebrar
+
+        codigo = int(input("Informe o código do livro:"))  # solicita o codigo
+
+    except ValueError: #caso seje registrado um str , 
+        print("Digite somente numero") #aparcera essa messagem
+        return #o programa sera encerrado , para não registrar a devolução
 
     livros = verificarEmprestimos()
     resto = []  # guarda todo os emprestimos q deve ficar
@@ -236,7 +268,7 @@ def registrarDevolucao():
     for livro in livros:  # percorre
         coluna = livro.strip().split(";")  # quebra e tira os espaços
 
-        if int(coluna[0]) == codigo:  # condição
+        if int(coluna[0]) == codigo and coluna[4]== "ativo":  # condição 
 
             encontrou = True
         else:
@@ -327,22 +359,6 @@ def listaLivrosEmprestados():# LISTA DE LIVROS  EMPRESTADOS
     return L
 
 
-def listaDosUsuarios():# LISTA DE USUARIOS POR ID
-
-    emprestimos = listaLivrosEmprestados()
-    L = []
-
-    for emprestimo in emprestimos:
-
-        coluna = emprestimo.strip().split(";")
-        id = int(coluna[1])
-
-        usuario = buscaUsuarioPorId(id)
-
-        if usuario:
-            L.append(usuario)
-
-    return L
 
 
 
@@ -352,9 +368,9 @@ def listaDosUsuarios():# LISTA DE USUARIOS POR ID
 def gerarRelatorio():
     livros=relatorioLivros()
     usuarios=relatorioUsuarios()
-    emprestimos, totalEmprestimos=relatorioEmprestimo()
+    emprestimos,_=relatorioEmprestimo()
     listaLivros=listaLivrosEmprestados()
-    listaUsuario=listaDosUsuarios()
+    
     disponiveis = livros - emprestimos
 
     with open("relatorio.txt", "w", encoding="utf-8") as arquivo:  #abrindo o arquivo pra escrita apagando o q tinha antes
@@ -373,8 +389,10 @@ def gerarRelatorio():
 
             coluna = livro.strip().split(";") #qubra e tira espaços
 
-            idUsuario = int(coluna[0])  #informa quais são os id
-            idLivro = int(coluna[1])
+
+            idLivro = int(coluna[0])    
+            idUsuario = int(coluna[1])  #informa quais são os id
+            
 
             dadosLivro = buscaLivrosPorId(idLivro)   #chamando a função existente
             dadosUsuario = buscaUsuarioPorId(idUsuario)
@@ -387,19 +405,22 @@ def gerarRelatorio():
                 arquivo.write(f"Livro: {livroSeparado[1]}\n")
                 arquivo.write(f"Usuario: {usuarioSeparado[1]}\n\n")
 
-    #print("Relatorio gerado com sucesso")
+    print("Relatorio gerado com sucesso")
 
 
-gerarRelatorio()
+#gerarRelatorio()
 
 def relarioFinal():
+    gerarRelatorio()  #gera o relatório atualizado antes de mostrar
     with open("relatorio.txt", 'r', encoding='utf-8') as arquivo: #abre o arquivo
-        print(arquivo.read()) #le todo o conteudo do arquivo , e mostrao 
+        print(arquivo.read()) #le todo o conteudo do arquivo , e mostrao
 
-relarioFinal()
+#relarioFinal()
 
 
-
+def buscaTitulo():
+    titulo=(input("Informe o titulo: "))
+    buscarPorTitulo(titulo)
 
 
 
@@ -416,7 +437,8 @@ def menuPrincipal():
         "4": listarUsuarios,
         "5": registrarEmprestimo,
         "6": registrarDevolucao,
-        "7": relarioFinal
+        "7": relarioFinal,
+        "8": buscaTitulo
     }
     os.system("cls")  # limpa a tela anterior
 
@@ -429,6 +451,7 @@ def menuPrincipal():
         print("5 - Registrar empréstimo")
         print("6 - Devolver livro")
         print("7 - Relatório ")
+        print("8 - Busca livro por titulo")
         print("0 - Sair")
 
         escolha = input("Escolha uma opção: ")  # escolha do usuario
@@ -436,11 +459,16 @@ def menuPrincipal():
         if escolha == "0":  # se a opçao não existir parar o programa
             break
 
-        if escolha in menu:  # chama a funçao conforme a escolha do usuario o ()
-            menu[escolha]()
-            input()
-        else:
-            print("Opção inválida")
+        if escolha in menu: 
+            
+            if escolha == "5":  # pra aparecer a lista quando o usuario for registrar o emprestimo 
+                listarLivros()
+
+            menu[escolha]()   # chama a funçao conforme a escolha do usuario o ()
+            input() #retorna uma string
+        
+
+
 
 
 menuPrincipal()
