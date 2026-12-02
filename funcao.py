@@ -6,31 +6,29 @@ def cadastrarLivro():  # cadastra os livros
     autor = input("Informe o autor:")
     ano = input("Informe o anos:")
 
-    with open(
-        "livros.txt", "a", encoding="utf-8"
-    ) as arquivo:  # quarda a inf. no arquivo ta a informaçao
-        arquivo.write(f"{codigo};{titulo};{autor};{ano}\n")
+    with open("livros.txt", "a", encoding="utf-8") as arquivo:  #abre o arquivo e  guarda a inf. 
+        arquivo.write(f"{codigo};{titulo};{autor};{ano}\n")  #escreve e salva as inf. no arquivo
 
     print("livro cadrastado!")
 
 
-# PARA ARMAZENAR O CODIGO NO PROXIMO DEPOIS DO ULTIMO
 
 
-def proximoCodigo():
+def proximoCodigo(): # PARA ARMAZENAR O CODIGO NO PROXIMO DEPOIS DO ULTIMO
 
-    livros = lerLivros()
-    codigo = []
+    livros = lerLivros()  # chama a funçao lerLivros , e livros recebe uma lista com os livros
+    codigo = []  #lista vazia
 
-    for livro in livros:
-        colunas = livro.split(";")
-        codigo.append(int(colunas[0]))
+    for livro in livros: #percorre
+        colunas = livro.strip().split(";")   # quebra e limpa
+        codigo.append(int(colunas[0]))  #pega o codigo ,traforma em numero int e adc na lista
 
-    if len(codigo) == 0:  # faz o primeiro ser o primeiro sem quebrar o programa
+
+    if len(codigo) == 0:  # conta o q tem na lista/ verifica se tem alguma coisa/ retorna o n 1
         return 1
         
     ultimo = max(codigo)
-
+                                #encontra o maior e retorna +1
     return ultimo + 1
 
 
@@ -43,22 +41,23 @@ def cadastroUsuario():
     nome = input("Informe o nome:")
     email = input("Informe o email:")
 
-    with open("usuarios.txt", "a", encoding="utf-8") as arquivo:
-        arquivo.write(f"{codigo};{nome};{email}\n")
+    with open("usuarios.txt", "a", encoding="utf-8") as arquivo:  #abre o arquivo e  guarda a inf.
+        arquivo.write(f"{codigo};{nome};{email}\n")   #escreve e salva as inf. no arquivo
 
 
 # PROXIMO CADASTRO DEPOIS DO ULTIMO
 def proximoCodigoUsuario():
-    usuarios = lerUsuarios()
-    codigo = []
-    for usuario in usuarios:
-        coluna = usuario.strip().split(";")
-        codigo.append(int(coluna[0]))
+    usuarios = lerUsuarios() # chama a funçao lerUsuarios , e usuario recebe uma lista com os usuarios
+    codigo = [] #lista vazia
+
+    for usuario in usuarios: #percorre
+        coluna = usuario.strip().split(";")  #quebra e limpa
+        codigo.append(int(coluna[0]))  #pega o codigo e tranforma em n e adc a lista
 
     if len(codigo) == 0:  #faz com que o primeiro usuário receba o ID 1. / para o programa não quebrar
-        return 1 
+        return 1   #se o codigo não existir  retornar 1
     
-    ultimo = max(codigo)
+    ultimo = max(codigo)  #pega o maior codigo e retorna +1 pra virar o proximo
     return ultimo + 1
 
 
@@ -67,10 +66,10 @@ def proximoCodigoUsuario():
 
 def listarLivros():
 
-    livros = lerLivros()
+    livros = lerLivros()  #livros chama a funcao ler livro
 
-    if len(livros) == 0:
-        print("Nenhum livro cadastrado")
+    if len(livros) == 0:  #codiçao se o codigo igual a 0 nao existir
+        print("Nenhum livro cadastrado")  #aparecer pro usuario o print
         return
 
     for livro in livros:
@@ -92,7 +91,7 @@ def listarUsuarios():
 
 
 # MOSTRAR OS LIVROS
-def lerLivros():     #  é o lugar onde o programa abre um arquivo pra ler os dados
+def lerLivros():     #  funcao ler livro é o lugar onde o programa abre um arquivo pra ler os dados
     try:  #FAZ O PROGRAMA NÃO QUEBRAR
         with open("livros.txt", "r", encoding="utf-8") as arquivo:
             dados = arquivo.readlines()
