@@ -35,7 +35,7 @@ def proximoCodigo(): # PARA ARMAZENAR O CODIGO NO PROXIMO DEPOIS DO ULTIMO
 # CADASTRO DO USUARIO
 
 
-def cadastroUsuario():
+def cadastrarUsuario():
 
     codigo = proximoCodigoUsuario()  # LIGA AUTOMATICAMENTE AS DUAS FUNÇOES
     nome = input("Informe o nome:")
@@ -73,7 +73,8 @@ def listarLivros():
         return
 
     for livro in livros:
-        print(livro)
+        coluna = livro.strip().split(";") #quebra e limpa
+        print(f"Codigo:{coluna[0]} , Título: {coluna[1]}, Autor: {coluna[2]}, Ano: {coluna[3]} ")   #formata e deixa organizado quem pertence a quem
 
 
 # LISTAR USUARIO
@@ -87,7 +88,8 @@ def listarUsuarios():
         return
 
     for usuario in usuarios:
-        print(usuario)
+        coluna= usuario.strip().split(";")
+        print(f"Id: {coluna[0]}, Nome: {coluna[1]}, Email: {coluna[2]} ")  #formata e deixa organizado quem pertence a quem
 
 
 # MOSTRAR OS LIVROS
@@ -213,14 +215,16 @@ def registrarEmprestimo():
 
 # FUNCAO AUXILIAR SUGERIDA, PARA VER SE EXISTE O LIVRO
 
+#SE JÁ STÁ CADASTRADO NO SISTEMA
+
 
 def livroExiste(codigo):
-    livros = buscaLivrosPorId(codigo)
+    livros = buscaLivrosPorId(codigo)  #código recebidocomo parametro 
 
-    if livros:
-        return True
+    if livros:  
+        return True  #se encontrou o livro
 
-    return False
+    return False #se não encontrou não entra na condicão
 
 
 # FUNCAO AUXILIAR SUGERIDA, PARA VER SE EXISTE O USUARIO
@@ -247,7 +251,7 @@ def livroEstaEmprestado(codigo):
 
 # REGISTRAR DEVOLUÇÃO
 
-#ARRUMAR DATA , CONFUNCAO DATETIME
+
 
 def registrarDevolucao():
    
@@ -432,7 +436,7 @@ def menuPrincipal():
     menu = {  # lista de funçoes
         "1": cadastrarLivro,
         "2": listarLivros,
-        "3": cadastroUsuario,
+        "3": cadastrarUsuario,
         "4": listarUsuarios,
         "5": registrarEmprestimo,
         "6": registrarDevolucao,

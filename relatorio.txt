@@ -6,12 +6,15 @@ Total de livros: 8
 Total de usuarios: 3
 
 
-Livros emprestados: 0
+Livros emprestados: 1
 
 
-Livros disponiveis: 8
+Livros disponiveis: 7
 
 
 LIVROS EMPRESTADOS:
 
+
+Livro: bla
+Usuario: Ana Souza
 
